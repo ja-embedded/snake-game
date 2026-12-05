@@ -11,33 +11,26 @@ typedef enum {
 
 typedef int key_result;
 
-
-
 key_result key_pressed(int *ch, int *temp){
     
-    // int ch = 0;
-    // int temp  =0;
- //   while (1) {
-        if (_kbhit()) {
-            *ch = getch(); // Read the key immediately
-            if(224 == (*ch )|| 0 == (*ch))
-                *temp = getch();
+    if (_kbhit()) {
+        *ch = getch(); 
+        if(224 == (*ch )|| 0 == (*ch))
+            *temp = getch();
         }
      
-        switch(*temp){
-            case 72:
-                return UPKEY_PRESSED;
-            case 75:
-                return LEFTKEY_PRESSED;
-            case 77:
-                return RIGHTKEY_PRESSED;
-            case 80:
-                return DOWNKEY_PRESSED;
-            case 1000: 
-                return KEY_NOT_PRESSED  ;                        
+    switch(*temp){
+        case 72:
+            return UPKEY_PRESSED;
+        case 75:
+            return LEFTKEY_PRESSED;
+        case 77:
+            return RIGHTKEY_PRESSED;
+        case 80:
+            return DOWNKEY_PRESSED;
+        case 1000: 
+            return KEY_NOT_PRESSED  ;                        
         }
-        
-  //  }
 }
 
 
@@ -70,7 +63,5 @@ int main() {
             printf("key not key\n");
             Sleep(100);
         }
-
-
     }
 }
