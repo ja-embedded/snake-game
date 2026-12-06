@@ -15,7 +15,6 @@ typedef enum {
     RIGHT,
     DOWN,
     STOP,
-    //int arr[6][6];
 } SYSTEM_STATE;
 
 
@@ -37,6 +36,7 @@ typedef enum {
 
 SYSTEM_STATE current_state = START;
 key_result key_pressed(int *ch, int *temp);
+SYSTEM_STATE helper_func();
 void coordinates(int *x, int *y, const int *dx, const int *dy);
 
 int main()
@@ -73,21 +73,10 @@ int main()
                         coordinates(&x, &y, &NO_MOV ,&NO_MOV);
                         current_state = START;
                         break; }
+                    else{
+                        current_state = helper_func(arrow_directon);
+                        break;}
 
-                    else if(UPKEY_PRESSED == arrow_directon){
-                        current_state = UP;
-                        break; }
-                      
-                    else if(LEFTKEY_PRESSED == arrow_directon){
-                        current_state = LEFT;
-                        break; }
-                    else if(RIGHTKEY_PRESSED == arrow_directon){
-                        current_state = RIGHT;
-                        break; }
-                    else if(DOWNKEY_PRESSED == arrow_directon){
-                        current_state = DOWN;
-                        break; }
-                        
                 case RIGHT:
 //                if( Check(Collision) =1 )
 //                     coordinates do not change aka stop moving
@@ -193,6 +182,15 @@ key_result key_pressed(int *ch, int *temp){
         case 1000: 
             return KEY_NOT_PRESSED  ;                        
         }
+}
+
+
+SYSTEM_STATE helper_func(key_result arrow_direction){
+     if(UPKEY_PRESSED    == arrow_direction)  return  UP;
+     if(LEFTKEY_PRESSED  == arrow_direction)  return  LEFT;
+     if(RIGHTKEY_PRESSED == arrow_direction)  return  RIGHT;
+     if(DOWNKEY_PRESSED  == arrow_direction)  return  DOWN;
+
 }
 
 
