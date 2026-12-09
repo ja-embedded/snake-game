@@ -33,8 +33,6 @@ typedef enum {
 //Sets the active standard interface (Ouput for console)
 HANDLE h_out();
 
- void gotoxy( int x, int y);
-
  void cursor_display(bool is_shown);
 
 void board_edge();
@@ -43,26 +41,25 @@ SYSTEM_STATE helper_func();
 
 SYSTEM_STATE current_state = START;
 key_result key_pressed(int *ch, int *temp);
-void coordinates(int *x, int *y, const int *dx, const int *dy);
+void coordinates1(int *x, int *y);
 
-//CONSOLE_CURSOR_INFO
+ bool x_collision(int *boundaryx);
 
-// COORD windows_size(HANDLE Handle){
-//     CONSOLE_SCREEN_BUFFER_INFO csbi;
-//     GetConsoleScreenBufferInfo(h_out(), &csbi);
-//      int columns = csbi.srWindow.Right - csbi.srWindow.Left   + 1 ;// Size 10 -- 9-0 + 1 = 10
-//      int rows    = csbi.srWindow.Top   - csbi.srWindow.Bottom + 1 ;// Size 10 -- 9-0 + 1 = 10
-//     return COORD(columns, rows);
-
-// }
+bool y_collision(int *boundaryY);
+       
+void movement(int *x, int *y, const int *dx, const int *dy);
 
 int main(void)
 {
 
+    int by = 5;
+    int bx = 0;
 int ch = 0;
 int temp = 1000;
 int x = 13;
 int y = 10;
+
+void (*collision)();
 
 key_result arrow_directon;
    int valid_state[4][6] = {
@@ -75,30 +72,34 @@ key_result arrow_directon;
      };
 
    cursor_display(false);
-   gotoxy(0, 5);
+   coordinates1(&bx, &by);
    print_board();
 
-   coordinates(&x, &y, &NO_MOV, &NO_MOV);
-   printf("O");
+
+   
     while(1){
+
         arrow_directon = key_pressed(&ch, &temp);
             switch(current_state){
                 case START:
-                    if(KEY_NOT_PRESSED == arrow_directon){
-                        // coordinates(&x, &y, &NO_MOV, &NO_MOV);
-                        // printf("O");
+                    if((KEY_NOT_PRESSED == arrow_directon) ||( 71 == arrow_directon)){
+                        coordinates1(&x, &y);
+                        printf("O");
                         current_state = START;
                         break; 
                     }
                     else{
                         current_state = helper_func(arrow_directon);
-                        coordinates(&x, &y, &NO_MOV, &NO_MOV);
-                        Sleep(500);
-                        printf(" ");
+                        coordinates1(&x, &y);
+
+
+                        
                         break;
                     }
 
                 case RIGHT:
+                    
+                 
                     if((UPKEY_PRESSED == arrow_directon) && (valid_state[0][2] == 1)){
                         current_state = UP;
                         break;}
@@ -107,17 +108,31 @@ key_result arrow_directon;
                         current_state = DOWN;
                         break;}
 
-                    
-                    coordinates(&x, &y, &POS_MOV, &NO_MOV);
-                     int xR = x-1;
-                     printf("O");
-                     Sleep(500);
-                     coordinates(&xR, &y, &POS_MOV, &NO_MOV);
-                     printf(" ");
-                     current_state = RIGHT;
-                    break;
+                    if( TRUE ==  x_collision(&x)){
+                        x--;
+                        coordinates1(&x, &y);
+                        printf("O");
+                        current_state = STOP;
+                        break;
+                        }
+
+                    else if(TRUE == y_collision(&y)){
+                
+                        y = (16 == y) ? 15 : 6;
+                        current_state = RIGHT;
+                        break;
+                    }    
+
+                    else{
+                        movement(&x, &y, &POS_MOV, &NO_MOV);
+
+                        current_state = RIGHT;
+                        break;
+                    }
 
                 case LEFT:
+  
+
                     if((UPKEY_PRESSED == arrow_directon) && (valid_state[1][2] == 1)){
                         current_state = UP;
                         break;}
@@ -126,14 +141,25 @@ key_result arrow_directon;
                         current_state = DOWN;
                         break;}
 
-                    coordinates(&x, &y, &NEG_MOV, &NO_MOV);
-                    int xL = x+1;
-                     printf("O");
-                     Sleep(500);
-                     coordinates(&xL, &y, &NEG_MOV, &NO_MOV);
-                     printf(" ");
-                    current_state = LEFT;
-                    break;
+                    if( TRUE ==  x_collision(&x)){
+                        x++;
+                        coordinates1(&x, &y);
+                        printf("O");
+                        current_state = STOP;
+                        break;
+                        }
+
+                    else if(TRUE == y_collision(&y)){
+                
+                        y = (16 == y) ? 15 : 6;
+                        current_state = LEFT;
+                        break;
+                    }
+                    else{
+                        movement(&x, &y, &NEG_MOV, &NO_MOV);
+                        current_state = LEFT;
+                        break;
+                    }    
 
                 case UP:
 
@@ -145,14 +171,25 @@ key_result arrow_directon;
                         current_state = LEFT;
                         break;}
 
-                    coordinates(&x, &y, &NO_MOV, &NEG_MOV);
-                    int yU = y+1;
-                     printf("O");
-                     Sleep(500);
-                     coordinates(&x, &yU,  &NO_MOV, &NEG_MOV);
-                     printf(" ");
-                    current_state = UP;
-                    break;
+                     if( TRUE ==  y_collision(&y)){
+                        y++;
+                       coordinates1(&x, &y);
+                       printf("O");
+                       current_state = STOP;
+                        break;
+                        }
+                    else if(TRUE == x_collision(&x)){
+                
+                        x = (28 == x) ? 27 : 1;
+                        current_state = UP;
+                        break;
+                    }
+
+                    else{
+                        movement(&x, &y, &NO_MOV, &NEG_MOV);
+                        current_state = UP;
+                        break;
+                    }        
 
                 case DOWN:
                     if((RIGHTKEY_PRESSED == arrow_directon) && (valid_state[3][0] == 1)){
@@ -162,69 +199,44 @@ key_result arrow_directon;
                     if((LEFTKEY_PRESSED == arrow_directon) && (valid_state[3][1] == 1)){
                         current_state = LEFT;
                         break;}
+                        
+                    if( TRUE ==  y_collision(&y)){
+                       y--;
+                       coordinates1(&x, &y);
+                       printf("O");
+                       current_state = STOP;
+                        break;
+                        }
+                    else if(TRUE == x_collision(&x)){
+                
+                        x = (28 == x) ? 27 : 1;
+                        current_state = DOWN;
+                        break;
+                    }
+                    else{
+                        movement(&x, &y, &NO_MOV, &POS_MOV);
+                        current_state = DOWN;
+                        break;
+                    }        
 
-                    coordinates(&x, &y, &NO_MOV, &POS_MOV);
 
-                    int yD = y-1;
-                     printf("O");
-                     Sleep(500);
-                     coordinates(&x, &yD,  &NO_MOV, &POS_MOV);
-                     printf(" ");
+                 case STOP:
+                    if(71 == arrow_directon){
+                        coordinates1(&x, &y);
+                        printf(" ");
+                        x = 13; y = 10;
+                        current_state = START;
+                         break;}
 
-                    current_state = DOWN;
-                    break;
-
+                    else {
+                        current_state = STOP;
+                        break;
     
          }
     
 }
+    }
 
-
-
-/*
-//    Sleep(1000);
-//    gotoxy(50, 9);
-//    printf("O");
-//    Sleep(500);
-
-//    gotoxy(50, 9);
-//    printf(" ");
- 
-
-//    gotoxy(51, 9);
-//    printf("O");
-//    Sleep(500);
-
-//    gotoxy(51, 9);
-//    printf(" ");
-//    Sleep(500);
-
-
-
-
-
-//   cursor_display(false);
-//     for (int i = 0; ; i++)
-//     {
-//     if(224 == getch() || 0 == getch()){
-//         temp = getch();
-//         if(77 == temp){
-//             gotoxy(&current_location,9);
-//             printf(" ");
-//             gotoxy(&current_location,  9);
-//             printf("O");
-//             if (i % 2 == 0)
-//                 Sleep(500);
-//     }
-         
-// 	}
-
-// }
-//   //cursor_display(false);
-//  // gotoxy(50,9);
-//   //printf("O");
-//  // while(getchar() != '\n');
-*/
   return 0;
 }
 
@@ -263,29 +275,18 @@ HANDLE h_out(){
         }
 }
 
-void gotoxy(int x, int y){
-    COORD coord;
-    //HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
-    coord.X = x;
-    coord.Y = y;
-    SetConsoleCursorPosition(h_out(), coord); }
 
 
-void coordinates(int *x, int *y, const int *dx, const int *dy){
+
+void coordinates1(int *x, int *y){
      COORD coord;
 
      coord.X = *x;
      coord.Y = *y;
-     int tempx = *dx;
-     int tempy = *dy;
-     
-    coord.X += tempx;
-    coord.Y += tempy;
 
     *x = coord.X;
     *y = coord.Y;
     SetConsoleCursorPosition(h_out(), coord);
-    // Sleep(1000);
 
 }
 
@@ -327,3 +328,44 @@ void print_board(){
 
 }
 
+
+
+
+    bool collisionTrue(int *boundaryx, int *boundaryY){
+        if((28 == *boundaryx) || (0 == *boundaryx) || (5 == *boundaryY) || (16 == *boundaryY)) return true;
+
+        else return false;
+        
+    }   
+
+    bool x_collision(int *boundaryx){
+        if((28 == *boundaryx) || (0 == *boundaryx)) return true;
+
+        else return false;
+    }
+
+    bool y_collision(int *boundaryY){
+         if((5 == *boundaryY) || (16 == *boundaryY)) return true;
+
+        else return false;
+    }
+       
+
+    ///I think ill have to change the logic, 
+    void movement(int *x, int *y, const int *dx, const int *dy){
+        int X = *x;    int Y = *y;   const int tempx = *dx;     const int tempy = *dy;  
+        // X += tempx;
+        // Y += tempy;
+        coordinates1(&X, &Y);
+        printf("O");
+        Sleep(400);
+       
+        coordinates1(&X, &Y);
+        printf(" ");
+        //printf("%c", (X != 27) ? ' ': 'O');
+
+        X += tempx;
+        Y += tempy;
+          *x = X;
+        *y = Y;
+    }
