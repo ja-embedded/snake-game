@@ -33,7 +33,7 @@ typedef enum {
 //Sets the active standard interface (Ouput for console)
 HANDLE h_out();
 
- void cursor_display(bool is_shown);
+void cursor_display(bool is_shown);
 
 void board_edge();
 void print_board();
@@ -43,7 +43,7 @@ SYSTEM_STATE current_state = START;
 key_result key_pressed(int *ch, int *temp);
 void coordinates1(int *x, int *y);
 
- bool x_collision(int *boundaryx);
+bool x_collision(int *boundaryx);
 
 bool y_collision(int *boundaryY);
        
@@ -54,29 +54,17 @@ int main(void)
 
     int by = 5;
     int bx = 0;
-int ch = 0;
-int temp = 1000;
-int x = 13;
-int y = 10;
+    int ch = 0;
+    int temp = 1000;
+    int x = 13;
+    int y = 10;
 
-void (*collision)();
 
-key_result arrow_directon;
-   int valid_state[4][6] = {
+    key_result arrow_directon;
+    cursor_display(false);
+    coordinates1(&bx, &by);
+    print_board();
     
-   //{R, L, U, D}
-     {1, 0, 1, 1},  //R
-     {0, 1, 1, 1},  //L
-     {1, 1, 1, 0},  //U
-     {1, 1, 0, 1},  //D
-     };
-
-   cursor_display(false);
-   coordinates1(&bx, &by);
-   print_board();
-
-
-   
     while(1){
 
         arrow_directon = key_pressed(&ch, &temp);
@@ -91,20 +79,18 @@ key_result arrow_directon;
                     else{
                         current_state = helper_func(arrow_directon);
                         coordinates1(&x, &y);
-
-
-                        
+           
                         break;
                     }
 
                 case RIGHT:
                     
                  
-                    if((UPKEY_PRESSED == arrow_directon) && (valid_state[0][2] == 1)){
+                    if((UPKEY_PRESSED == arrow_directon)){    
                         current_state = UP;
                         break;}
 
-                    if((DOWNKEY_PRESSED == arrow_directon) && (valid_state[0][3] == 1)){
+                    if((DOWNKEY_PRESSED == arrow_directon)){  
                         current_state = DOWN;
                         break;}
 
@@ -125,7 +111,6 @@ key_result arrow_directon;
 
                     else{
                         movement(&x, &y, &POS_MOV, &NO_MOV);
-
                         current_state = RIGHT;
                         break;
                     }
@@ -133,11 +118,11 @@ key_result arrow_directon;
                 case LEFT:
   
 
-                    if((UPKEY_PRESSED == arrow_directon) && (valid_state[1][2] == 1)){
+                    if((UPKEY_PRESSED == arrow_directon)){  
                         current_state = UP;
                         break;}
 
-                    if((DOWNKEY_PRESSED == arrow_directon) && (valid_state[1][3] == 1)){
+                    if((DOWNKEY_PRESSED == arrow_directon)){  
                         current_state = DOWN;
                         break;}
 
@@ -163,11 +148,11 @@ key_result arrow_directon;
 
                 case UP:
 
-                    if((RIGHTKEY_PRESSED == arrow_directon) && (valid_state[2][0] == 1)){
+                    if((RIGHTKEY_PRESSED == arrow_directon)) {
                         current_state = RIGHT;
                         break;}
 
-                    if((LEFTKEY_PRESSED == arrow_directon) && (valid_state[2][1] == 1)){
+                    if((LEFTKEY_PRESSED == arrow_directon)) {
                         current_state = LEFT;
                         break;}
 
@@ -192,11 +177,11 @@ key_result arrow_directon;
                     }        
 
                 case DOWN:
-                    if((RIGHTKEY_PRESSED == arrow_directon) && (valid_state[3][0] == 1)){
+                    if((RIGHTKEY_PRESSED == arrow_directon)) {
                         current_state = RIGHT;
                         break;}
 
-                    if((LEFTKEY_PRESSED == arrow_directon) && (valid_state[3][1] == 1)){
+                    if((LEFTKEY_PRESSED == arrow_directon)) {
                         current_state = LEFT;
                         break;}
                         
@@ -240,9 +225,6 @@ key_result arrow_directon;
   return 0;
 }
 
-
-
-
 HANDLE h_out(){
      HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
      if(handle == INVALID_HANDLE_VALUE)
@@ -275,9 +257,6 @@ HANDLE h_out(){
         }
 }
 
-
-
-
 void coordinates1(int *x, int *y){
      COORD coord;
 
@@ -289,7 +268,6 @@ void coordinates1(int *x, int *y){
     SetConsoleCursorPosition(h_out(), coord);
 
 }
-
 
 void cursor_display(bool is_shown){
      CONSOLE_CURSOR_INFO cursor;
@@ -319,7 +297,6 @@ void print_board(){
      board_edge();
  }
 
-
  SYSTEM_STATE helper_func(key_result arrow_direction){
      if(UPKEY_PRESSED    == arrow_direction)  return  UP;
      if(LEFTKEY_PRESSED  == arrow_direction)  return  LEFT;
@@ -328,42 +305,35 @@ void print_board(){
 
 }
 
-
-
-
-    bool collisionTrue(int *boundaryx, int *boundaryY){
+bool collisionTrue(int *boundaryx, int *boundaryY){
         if((28 == *boundaryx) || (0 == *boundaryx) || (5 == *boundaryY) || (16 == *boundaryY)) return true;
 
         else return false;
         
     }   
 
-    bool x_collision(int *boundaryx){
+bool x_collision(int *boundaryx){
         if((28 == *boundaryx) || (0 == *boundaryx)) return true;
 
         else return false;
     }
 
-    bool y_collision(int *boundaryY){
+bool y_collision(int *boundaryY){
          if((5 == *boundaryY) || (16 == *boundaryY)) return true;
 
         else return false;
     }
        
-
-    ///I think ill have to change the logic, 
-    void movement(int *x, int *y, const int *dx, const int *dy){
+ 
+void movement(int *x, int *y, const int *dx, const int *dy){
         int X = *x;    int Y = *y;   const int tempx = *dx;     const int tempy = *dy;  
-        // X += tempx;
-        // Y += tempy;
+  
         coordinates1(&X, &Y);
         printf("O");
         Sleep(400);
        
         coordinates1(&X, &Y);
         printf(" ");
-        //printf("%c", (X != 27) ? ' ': 'O');
-
         X += tempx;
         Y += tempy;
           *x = X;
